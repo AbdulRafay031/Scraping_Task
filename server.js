@@ -11,7 +11,7 @@ app.use(express.json());
 app.use("/api/scrape", scrapeRouter);
 
 app.get("/", (req, res) => {
-  res.send(`<h3>✅ Scraper API is running</h3>
+  res.send(`<h3> Scraper API is running</h3>
     <p>Use GET /api/scrape?url=https://example.com OR POST /api/scrape with { url: "https://..." }</p>`);
 });
 
@@ -21,5 +21,5 @@ app.use((req, res) =>
 );
 
 app.listen(PORT, () =>
-  console.log(`🚀 Server running on http://localhost:${PORT}`)
+  console.log(` Server running on http://localhost:${PORT}`)
 );

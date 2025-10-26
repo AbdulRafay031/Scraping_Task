@@ -1,4 +1,3 @@
-// src/utils/validators.js
 export function isValidHttpUrl(str) {
   try {
     const u = new URL(str);

@@ -1,47 +1,21 @@
-// src/routes/scrape.js
 import express from "express";
+import { scrapeWebsiteData } from "../services/puppeteerService.js";
 import { isValidHttpUrl } from "../utils/validators.js";
-import scrapePage from "../services/puppeteerService.js";
 
 const router = express.Router();
 
-router.all("/", async (req, res) => {
-  const url = req.method === "GET" ? req.query.url : req.body.url;
+router.get("/", async (req, res) => {
+  const targetUrl = req.query.url;
 
-  if (!url || !isValidHttpUrl(url)) {
+  if (!targetUrl || !isValidHttpUrl(targetUrl)) {
     return res.status(400).json({
       success: false,
-      error: "A valid URL is required. Use GET ?url=... or POST { url: '...' }",
+      message: "A valid URL is required. Example: /?url=https://example.com",
     });
   }
 
-  try {
-    const result = await scrapePage(url);
-
-    if (
-      !result ||
-      (!result.title && (!result.images || result.images.length === 0))
-    ) {
-      return res.status(422).json({
-        success: false,
-        error: "Could not extract meaningful data from the page.",
-      });
-    }
-
-    return res.json({
-      success: true,
-      url,
-      scrapedAt: new Date().toISOString(),
-      ...result,
-    });
-  } catch (err) {
-    console.error("Scrape error:", err);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to scrape the page",
-      details: err.message,
-    });
-  }
+  const response = await scrapeWebsiteData(targetUrl);
+  return res.status(response.status).json(response.body);
 });
 
 export default router;
